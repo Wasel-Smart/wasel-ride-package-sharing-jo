@@ -1,0 +1,136 @@
+import type { WaselUser } from '../contexts/LocalAuth';
+import {
+  evaluateTrustCapability,
+  hasSubmittedDriverDocuments,
+  isDriverCleared,
+} from './trustRules';
+
+export type DriverReadinessStep = {
+  id: 'account_role' | 'phone' | 'email' | 'driver_documents' | 'driver_clearance';
+  label: string;
+  description: string;
+  complete: boolean;
+};
+
+export type DriverReadinessStatus =
+  'not_started' | 'complete_profile' | 'complete_verification' | 'pending_review' | 'ready';
+
+export interface DriverReadinessSummary {
+  status: DriverReadinessStatus;
+  headline: string;
+  detail: string;
+  steps: DriverReadinessStep[];
+  canOfferRide: boolean;
+  canCarryPackages: boolean;
+}
+
+function hasDriverRole(user: WaselUser | null | undefined): boolean {
+  return user?.role === 'driver' || user?.role === 'both';
+}
+
+function buildSteps(user: WaselUser | null | undefined): DriverReadinessStep[] {
+  return [
+    {
+      id: 'account_role',
+      label: 'Driver role enabled',
+      description: 'Turn on Driver mode in Trust Center.',
+      complete: hasDriverRole(user),
+    },
+    {
+      id: 'phone',
+      label: 'Phone verified',
+      description: 'Confirm your main phone number.',
+      complete: Boolean(user?.phoneVerified),
+    },
+    {
+      id: 'email',
+      label: 'Email verified',
+      description: 'Confirm your email.',
+      complete: Boolean(user?.emailVerified),
+    },
+    {
+      id: 'driver_documents',
+      label: 'Driver documents submitted',
+      description: 'Add your driver license number in Trust Center.',
+      complete: Boolean(user && hasSubmittedDriverDocuments(user)),
+    },
+    {
+      id: 'driver_clearance',
+      label: 'Driver clearance',
+      description: 'Final approval for live rides.',
+      complete: Boolean(user && isDriverCleared(user)),
+    },
+  ];
+}
+
+export function getDriverReadinessSummary(
+  user: WaselUser | null | undefined,
+): DriverReadinessSummary {
+  if (!user) {
+    return {
+      status: 'not_started',
+      headline: 'Sign in to start',
+      detail: 'Open your Wasel account to begin trust setup.',
+      steps: buildSteps(null),
+      canOfferRide: false,
+      canCarryPackages: false,
+    };
+  }
+
+  const steps = buildSteps(user);
+  const offerRideGate = evaluateTrustCapability(user, 'offer_ride');
+  const packageGate = evaluateTrustCapability(user, 'carry_packages');
+
+  if (!hasDriverRole(user)) {
+    return {
+      status: 'not_started',
+      headline: 'Turn on Driver mode',
+      detail: 'Switch roles first so Wasel can review your account.',
+      steps,
+      canOfferRide: false,
+      canCarryPackages: false,
+    };
+  }
+
+  if (!user.phoneVerified || !user.emailVerified) {
+    return {
+      status: 'complete_profile',
+      headline: 'Confirm your contact info',
+      detail: 'Verify phone and email. Wasel will move you forward automatically.',
+      steps,
+      canOfferRide: false,
+      canCarryPackages: false,
+    };
+  }
+
+  if (!hasSubmittedDriverDocuments(user)) {
+    return {
+      status: 'complete_verification',
+      headline: 'Submit your driver documents',
+      detail: 'Add your driver license number in Trust Center to start the review.',
+      steps,
+      canOfferRide: false,
+      canCarryPackages: false,
+    };
+  }
+
+  if (!isDriverCleared(user)) {
+    return {
+      status: 'pending_review',
+      headline: 'Documents submitted — review in progress',
+      detail: 'Your documents are under review. Plan your route now; publishing unlocks after approval.',
+      steps,
+      canOfferRide: offerRideGate.allowed,
+      canCarryPackages: false,
+    };
+  }
+
+  return {
+    status: 'ready',
+    headline: 'Ready to post',
+    detail: 'You can post rides, carry approved packages, and receive payouts.',
+    steps,
+    canOfferRide: offerRideGate.allowed,
+    canCarryPackages: packageGate.allowed,
+  };
+}

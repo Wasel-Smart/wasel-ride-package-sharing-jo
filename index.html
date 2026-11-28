@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+
+    <!-- Initial locale must run before the application loads -->
+    <script src="/initial-locale.js"></script>
+
+    <!-- Theme bootstrap: apply the persisted color scheme before first paint
+         so a light-mode user never sees a dark flash (or vice versa). -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('wasel-theme');
+          var light = stored === 'light' ||
+            ((!stored || stored === 'system') &&
+              window.matchMedia('(prefers-color-scheme: light)').matches);
+          if (light) { document.documentElement.setAttribute('data-theme', 'light'); }
+        } catch (e) { /* default dark */ }
+      })();
+    </script>
+
+    <!-- Theme / application -->
+    <title>Wasel</title>
+    <meta
+      name="description"
+      content="Wasel (واصل) — Jordan's bilingual mobility network for shared rides, package delivery, and corridor-first travel across the kingdom. Ride. Share. Move."
+    />
+    <link rel="canonical" href="https://wasel14.online/" />
+    <!-- Bilingual hreflang: the SPA serves EN + AR from the same URL, switched client-side. -->
+    <link rel="alternate" hreflang="en" href="https://wasel14.online/" />
+    <link rel="alternate" hreflang="ar" href="https://wasel14.online/" />
+    <link rel="alternate" hreflang="x-default" href="https://wasel14.online/" />
+    <meta name="theme-color" content="#081D39" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F8FC" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="application-name" content="Wasel" />
+
+    <!-- PWA / iOS -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Wasel" />
+    <meta name="apple-touch-fullscreen" content="yes" />
+
+    <!-- Prevent automatic phone/email/address detection -->
+    <meta
+      name="format-detection"
+      content="telephone=no, date=no, email=no, address=no"
+    />
+
+    <!-- Smart App Banner removed: it needs a numeric App Store id, not a bundle id. -->
+    <!-- Re-add <meta name="apple-itunes-app" content="app-id=NUMERIC_ID" /> once the iOS app is published. -->
+
+    <!-- Open Graph / social sharing (static so crawlers that don't run JS still see it) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wasel" />
+    <meta property="og:title" content="Wasel | Smart Mobility" />
+    <meta
+      property="og:description"
+      content="Jordan's bilingual mobility network for rides, packages, and corridor-first travel across the kingdom."
+    />
+    <meta property="og:url" content="https://wasel14.online" />
+    <meta property="og:image" content="https://wasel14.online/brand/assets/og/og-default.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Wasel — Ride. Share. Move." />
+    <meta property="og:locale" content="en_JO" />
+    <meta property="og:locale:alternate" content="ar_JO" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Wasel | Smart Mobility" />
+    <meta
+      name="twitter:description"
+      content="Jordan's bilingual mobility network for rides, packages, and corridor-first travel across the kingdom."
+    />
+    <meta name="twitter:image" content="https://wasel14.online/brand/assets/og/og-default.png" />
+
+    <!-- Favicons (the old favicon.svg carried the previous logo; raster icons are generated from the new mark) -->
+    <link rel="icon" href="/favicon.ico?v=20261031" sizes="any" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/favicon-32x32.png?v=20261031"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="/favicon-16x16.png?v=20261031"
+    />
+
+    <!-- Apple touch icon -->
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/apple-touch-icon.png?v=20261031"
+    />
+
+    <!-- PWA manifest -->
+    <link
+      rel="manifest"
+      href="/manifest.webmanifest"
+    />
+
+    <!-- iOS PWA startup images -->
+    <link
+      rel="apple-touch-startup-image"
+      href="/apple-touch-icon.png"
+      media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)"
+    />
+    <link
+      rel="apple-touch-startup-image"
+      href="/apple-touch-icon.png"
+      media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)"
+    />
+    <link
+      rel="apple-touch-startup-image"
+      href="/apple-touch-icon.png"
+      media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)"
+    />
+    <link
+      rel="apple-touch-startup-image"
+      href="/apple-touch-icon.png"
+      media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)"
+    />
+    <link
+      rel="apple-touch-startup-image"
+      href="/apple-touch-icon.png"
+      media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)"
+    />
+
+    <!-- Critical third-party connection hints -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://zexlxabdcsjefptmjhuq.supabase.co" crossorigin />
+
+    <!-- Stripe and Google Maps are only needed on specific flows (wallet, maps).
+         DNS-prefetch warms the lookup without holding open idle connections
+         on every first load, which competes with the critical path on mobile. -->
+    <link rel="dns-prefetch" href="https://api.stripe.com" />
+    <link rel="dns-prefetch" href="https://maps.googleapis.com" />
+    <link rel="dns-prefetch" href="https://sentry.io" />
+    <link rel="dns-prefetch" href="https://js.stripe.com" />
+
+    <!-- Preload Wasel brand asset (LCP candidate on landing) -->
+    <link
+      rel="preload"
+      as="image"
+      href="/brand/assets/logos/primary/logo-light.png?v=20261031"
+      fetchpriority="high"
+    />
+
+    <!-- Brand fonts: Plus Jakarta Sans covers Latin; Cairo/Tajawal cover Arabic.
+         Optional avoids late font swaps that move the hero and destabilize CLS
+         on slow mobile connections. Self-hosting remains the offline/PWA target. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=optional"
+    />
+
+    <!-- Critical pre-render styles (extracted to avoid Vite 6 html-proxy conflict) -->
+    <link rel="stylesheet" href="/src/styles/critical.css" />
+
+  </head>
+
+  <body>
+    <!-- Pre-hydration first paint: REAL content, not a bare spinner. Crawlers that
+         never run JS (and Lighthouse's first-paint audit) see the actual hero and the
+         legal/nav links. React replaces this markup when it mounts into #root. -->
+    <div id="root"><div id="wasel-pre-hydration" aria-hidden="false" style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px 20px;background:#081D39;color:#F8FBFF;font-family:'Plus Jakarta Sans','Cairo','Tajawal',sans-serif;text-align:center">
+      <img src="/brand/assets/logos/primary/logo-light.png?v=20261031" width="160" height="58" alt="Wasel" style="opacity:0.92" />
+      <div style="max-width:720px">
+        <h1 style="margin:0 0 14px;font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;line-height:1.15;color:#F8FBFF">Jordan&rsquo;s mobility network &mdash; shared rides, package delivery and bus corridors</h1>
+        <p style="margin:0 0 6px;color:rgba(196,220,238,0.9);font-size:1.02rem">Wasel (واصل) connects riders and drivers across Jordan. Verified identity, transparent shared costs, Arabic and English.</p>
+        <p dir="rtl" lang="ar" style="margin:0;color:rgba(196,220,238,0.9);font-size:1.02rem">واصل يربط الركاب والسائقين في الأردن: هوية موثقة، تكلفة واضحة، عربي وإنجليزي.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
+        <a href="/app" style="display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:14px;background:#00E5FF;color:#081D39;font-weight:700;text-decoration:none">Find a route</a>
+        <a href="/app/auth" style="display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:14px;border:1px solid rgba(0,229,255,0.4);color:#00E5FF;font-weight:700;text-decoration:none">Get started</a>
+      </div>
+      <nav aria-label="Wasel legal and help" style="display:flex;flex-wrap:wrap;gap:18px;justify-content:center;font-size:0.85rem">
+        <a href="/trust" style="color:#66E0FF;text-decoration:none">Trust Center</a>
+        <a href="/app/privacy" style="color:#66E0FF;text-decoration:none">Privacy</a>
+        <a href="/app/terms" style="color:#66E0FF;text-decoration:none">Terms</a>
+        <a href="/app/security" style="color:#66E0FF;text-decoration:none">Security</a>
+        <a href="/app/support" style="color:#66E0FF;text-decoration:none">Support</a>
+      </nav>
+      <div style="width:36px;height:36px;border:3px solid rgba(0,229,255,0.18);border-top-color:#00E5FF;border-radius:50%;animation:wasel-spin 0.8s linear infinite" aria-hidden="true"></div>
+    </div></div>
+
+    <noscript>
+      <div
+        style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#081D39;color:#F8FBFF;font-family:'Plus Jakarta Sans','Cairo','Tajawal',sans-serif;text-align:center"
+      >
+        <div style="max-width:480px">
+          <h1 style="margin:0 0 12px;color:#00E5FF">Wasel | واصل</h1>
+          <p style="margin:0 0 8px">Please enable JavaScript to use Wasel.</p>
+          <p style="margin:0">يرجى تفعيل جافا سكريبت لاستخدام واصل.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Wasel",
+        "alternateName": "واصل",
+        "url": "https://wasel14.online",
+        "logo": "https://wasel14.online/brand/assets/logos/primary/logo-dark.png?v=20261031",
+        "slogan": "Ride. Share. Move.",
+        "areaServed": "JO"
+      }
+    </script>
+
+    <!-- Wasel application entry point -->
+    <script
+      type="module"
+      src="/src/main.tsx"
+    ></script>
+
+  </body>
+</html>

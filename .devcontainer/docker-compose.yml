@@ -1,0 +1,3 @@
+# Intentionally empty. devcontainer.json now uses a Node 22 image directly.
+# The old .NET / MS SQL compose file (with a default SA password) was removed.
+# This file and ./Dockerfile and ./mssql/ are unused and safe to delete.

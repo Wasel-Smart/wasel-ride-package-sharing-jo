@@ -1,0 +1,67 @@
+# Wasel | واصل - robots.txt
+# Paths reflect the real routes: the whole app is mounted under /app/*.
+
+User-agent: *
+Allow: /
+Allow: /app/support
+Allow: /app/routes
+Allow: /app/privacy
+Allow: /app/terms
+Allow: /app/security
+
+# Authentication
+Disallow: /app/auth
+Disallow: /api/
+
+# Admin and operations
+Disallow: /app/admin
+Disallow: /app/analytics
+Disallow: /app/moderation
+Disallow: /app/services/
+
+# Signed-in user areas
+Disallow: /app/profile
+Disallow: /app/wallet
+Disallow: /app/payments
+Disallow: /app/my-trips
+Disallow: /app/live-trip
+Disallow: /app/notifications
+Disallow: /app/settings
+Disallow: /app/find-ride
+Disallow: /app/offer-ride
+Disallow: /app/packages
+Disallow: /app/driver
+
+# Crawl rate (Google ignores Crawl-delay; Bing honours it)
+User-agent: Bingbot
+Crawl-delay: 1
+
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10
+
+# AI crawlers and scrapers
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+Sitemap: https://wasel14.online/sitemap.xml

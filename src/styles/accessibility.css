@@ -1,0 +1,455 @@
+/**
+ * Wasel Design System - Accessibility Enhancements
+ * WCAG 2.1 AA Compliant
+ */
+
+/* ── Enhanced Color Contrast ─────────────────────────────────────────────── */
+:root {
+  /* Improved contrast ratios for WCAG AA compliance */
+  --wasel-cyan-accessible: #00e5ff; /* brand connection cyan */
+  --wasel-gold-accessible: #ffbe5c; /* brand gold */
+  --wasel-green-accessible: #72c70d; /* brand movement lime */
+  --wasel-error-accessible: #ff7c8b; /* brand error */
+
+  /* Text on dark backgrounds - minimum 4.5:1 contrast */
+  --text-primary-dark: #ffffff;
+  --text-secondary-dark: #e0f2fe;
+  --text-muted-dark: #95b2c9;
+
+  /* Interactive elements - minimum 3:1 contrast */
+  --interactive-primary: #00E5FF;
+  --interactive-hover: #7fedff;
+  --interactive-active: #4dd4ff;
+  --interactive-disabled: rgba(196,220,238,0.35);
+}
+
+[data-theme="light"] {
+  /* Text on light backgrounds - minimum 4.5:1 contrast */
+  --text-primary-light: #0f172a;
+  --text-secondary-light: rgba(8,29,57,0.68);
+  --text-muted-light: #64748b;
+
+  /* Interactive elements for light mode */
+  /* Light-surface primary, aliased to the token defined in globals.css. */
+  --interactive-primary: var(--wasel-primary-light, #0369a1);
+  --interactive-hover: #0284c7;
+  --interactive-active: #0c4a6e;
+  --interactive-disabled: #cbd5e1;
+}
+
+/* ── Skip Links ──────────────────────────────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 8px 16px;
+  text-decoration: none;
+  border-radius: 0 0 4px 0;
+  font-weight: 700;
+  z-index: 1000;
+  transition: top 0.2s;
+}
+
+.skip-link:focus {
+  top: 0;
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── Screen Reader Only ──────────────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only-focusable:focus,
+.sr-only-focusable:active {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* ── Focus Management ────────────────────────────────────────────────────── */
+.focus-trap {
+  position: relative;
+}
+
+/* Enhanced focus for interactive elements */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Focus within for containers */
+.focus-within:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── Keyboard Navigation ─────────────────────────────────────────────────── */
+/* Show focus only for keyboard users */
+.js-focus-visible :focus:not(.focus-visible) {
+  outline: none;
+}
+
+/* Enhanced tab order visibility */
+[tabindex]:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+/* ── ARIA Live Regions ───────────────────────────────────────────────────── */
+.aria-live-polite {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* NOTE: do not hide every [aria-live] element — toast containers (Sonner)
+   and visible status banners use aria-live and must stay on screen.
+   Use the .aria-live-polite / .sr-only utility for visually hidden regions. */
+
+/* ── Form Accessibility ──────────────────────────────────────────────────── */
+/* Error states with proper contrast */
+.input-error,
+input[aria-invalid='true'] {
+  border-color: var(--wasel-error-accessible);
+  border-width: 2px;
+}
+
+.input-error:focus,
+input[aria-invalid='true']:focus {
+  outline: 3px solid var(--wasel-error-accessible);
+  outline-offset: 2px;
+}
+
+/* Error message styling (scoped — [role='alert'] is also used by full-page
+   error screens and toasts that bring their own layout) */
+.error-message {
+  color: var(--wasel-error-accessible);
+  font-size: 0.875rem;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.error-message::before {
+  content: '⚠';
+  font-size: 1rem;
+}
+
+/* Required field indicator */
+.required::after {
+  content: ' *';
+  color: var(--wasel-error-accessible);
+  font-weight: 700;
+}
+
+/* Label association */
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* ── Button States ───────────────────────────────────────────────────────── */
+button:disabled,
+[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+button[aria-pressed='true'] {
+  background: var(--interactive-active);
+  box-shadow: inset 0 2px 4px rgba(8,29,57, 0.2);
+}
+
+/* Loading state */
+button[aria-busy='true'] {
+  position: relative;
+  color: transparent;
+}
+
+button[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  top: 50%;
+  left: 50%;
+  margin-left: -8px;
+  margin-top: -8px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  border-top-color: transparent;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Modal/Dialog Accessibility ──────────────────────────────────────────── */
+/* Opt-in centred modal. Do NOT target [role='dialog'] globally — drawers,
+   sheets and the mobile menu are dialogs too and position themselves. */
+.wasel-dialog-centered {
+  position: fixed;
+  top: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 300;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: auto;
+}
+
+[dir='rtl'] .wasel-dialog-centered {
+  transform: translate(50%, -50%);
+}
+
+/* Modal backdrop */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 10, 18, 0.8);
+  z-index: 200;
+}
+
+/* Trap focus within modal */
+[role='dialog']:focus,
+[role='alertdialog']:focus {
+  outline: none;
+}
+
+/* ── Tooltip Accessibility ───────────────────────────────────────────────── */
+[role='tooltip'] {
+  position: absolute;
+  z-index: 400;
+  padding: 8px 12px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  max-width: 300px;
+  box-shadow: var(--wasel-shadow-lg);
+}
+
+/* ── Menu/Navigation Accessibility ───────────────────────────────────────── */
+[role='menu'],
+[role='menubar'] {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+[role='menuitem']:focus,
+[role='menuitemcheckbox']:focus,
+[role='menuitemradio']:focus {
+  background: var(--secondary);
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Active-page styling is owned by each nav component (header underline,
+   sidebar rail, bottom-nav pill). A global rail here collided with them. */
+[aria-current='page'] {
+  font-weight: 700;
+}
+
+/* ── Table Accessibility ─────────────────────────────────────────────────── */
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th {
+  text-align: start;
+  font-weight: 700;
+  padding: 12px;
+  background: var(--secondary);
+  border-bottom: 2px solid var(--border);
+}
+
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+tr:hover {
+  background: var(--muted);
+}
+
+/* ── Progress/Loading Indicators ─────────────────────────────────────────── */
+[role='progressbar'] {
+  position: relative;
+  height: 8px;
+  background: var(--secondary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+[role='progressbar']::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--radius-full);
+  width: var(--progress-value, 0%);
+  transition: width 0.3s ease;
+}
+
+/* Indeterminate progress */
+[role='progressbar'][aria-valuenow='0']::after {
+  width: 30%;
+  animation: progress-indeterminate 1.5s ease-in-out infinite;
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    left: -30%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* ── Status Messages ─────────────────────────────────────────────────────── */
+[role='status'][data-status] {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border-inline-start: 4px solid;
+  margin: 16px 0;
+}
+
+[role='status'][data-status='success'] {
+  background: rgba(114, 199, 13, 0.12);
+  border-color: #72c70d;
+  color: #72c70d;
+}
+
+[role='status'][data-status='warning'] {
+  background: rgba(255, 138, 11, 0.12);
+  border-color: #ff8a0b;
+  color: #ff8a0b;
+}
+
+[role='status'][data-status='error'] {
+  background: rgba(255, 124, 139, 0.12);
+  border-color: #ff7c8b;
+  color: #ff7c8b;
+}
+
+[role='status'][data-status='info'] {
+  background: rgba(0, 229, 255, 0.1);
+  border-color: #00e5ff;
+  color: #00e5ff;
+}
+
+/* ── Contrast Utilities ──────────────────────────────────────────────────── */
+.text-contrast-high {
+  color: var(--text-primary-dark);
+}
+
+.text-contrast-medium {
+  color: var(--text-secondary-dark);
+}
+
+.text-contrast-low {
+  color: var(--text-muted-dark);
+}
+
+[data-theme="light"] .text-contrast-high {
+  color: var(--text-primary-light);
+}
+
+[data-theme="light"] .text-contrast-medium {
+  color: var(--text-secondary-light);
+}
+
+[data-theme="light"] .text-contrast-low {
+  color: var(--text-muted-light);
+}
+
+/* ── Print Styles ────────────────────────────────────────────────────────── */
+@media print {
+  *,
+  *::before,
+  *::after {
+    background: transparent !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  a,
+  a:visited {
+    text-decoration: underline;
+  }
+
+  a[href]::after {
+    content: ' (' attr(href) ')';
+  }
+
+  abbr[title]::after {
+    content: ' (' attr(title) ')';
+  }
+
+  pre,
+  blockquote {
+    border: 1px solid #999;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  img {
+    page-break-inside: avoid;
+  }
+
+  img {
+    max-width: 100% !important;
+  }
+
+  p,
+  h2,
+  h3 {
+    orphans: 3;
+    widows: 3;
+  }
+
+  h2,
+  h3 {
+    page-break-after: avoid;
+  }
+}

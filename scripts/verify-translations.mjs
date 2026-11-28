@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/**
+ * scripts/verify-translations.mjs
+ *
+ * Validates that English and Arabic translations share the same key structure.
+ * Exits 0 when balanced, 1 when drift is detected.
+ */
+
+import { writeFileSync, unlinkSync } from 'fs';
+import { join, dirname, resolve, relative } from 'path';
+import { fileURLToPath } from 'url';
+import os from 'os';
+import { createRequire } from 'module';
+import { buildSync } from 'esbuild';
+
+const requireModule = createRequire(import.meta.url);
+
+const __dir = dirname(fileURLToPath(import.meta.url));
+const TRANSLATIONS = join(__dir, '../src/locales/translations.ts');
+const PROJECT_ROOT = resolve(__dir, '..');
+
+function extractModuleExports(filePath) {
+  const resolvedPath = resolve(filePath);
+  if (!resolvedPath.startsWith(PROJECT_ROOT)) {
+    throw new Error(`Path traversal detected: ${filePath} resolves outside project root`);
+  }
+  const relativeEntry = './' + relative(PROJECT_ROOT, resolvedPath).replace(/\\/g, '/');
+  const build = buildSync({
+    entryPoints: [relativeEntry],
+    bundle: true,
+    format: 'cjs',
+    platform: 'node',
+    absWorkingDir: PROJECT_ROOT,
+    write: false,
+  });
+  const src = build.outputFiles[0]?.text;
+  if (!src) throw new Error('Unable to bundle translations');
+
+  const tmpFile = join(os.tmpdir(), `wasel-translations-${Date.now()}.cjs`);
+  writeFileSync(tmpFile, src, 'utf8');
+  try {
+    return requireModule(tmpFile);
+  } finally {
+    unlinkSync(tmpFile);
+  }
+}
+
+function flatten(obj, prefix = '', out = {}) {
+  for (const k of Object.keys(obj)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (obj[k] && typeof obj[k] === 'object') {
+      flatten(obj[k], key, out);
+    } else {
+      out[key] = obj[k];
+    }
+  }
+  return out;
+}
+
+function main() {
+  const moduleExports = extractModuleExports(TRANSLATIONS);
+  const translations = moduleExports.translations ?? moduleExports;
+  const en = flatten(translations.en ?? {});
+  const ar = flatten(translations.ar ?? {});
+
+  const enKeys = Object.keys(en).sort();
+  const arKeys = Object.keys(ar).sort();
+
+  const missingAr = enKeys.filter(k => !(k in ar));
+  const missingEn = arKeys.filter(k => !(k in en));
+
+  if (missingAr.length === 0 && missingEn.length === 0) {
+    console.log(`Translations balanced: ${enKeys.length} keys in both en and ar.`);
+    return 0;
+  }
+
+  console.error(`Translation drift detected:`);
+  if (missingAr.length) {
+    console.error(`  Missing in ar (${missingAr.length}):`);
+    missingAr.slice(0, 20).forEach(k => console.error(`    - ${k}`));
+    if (missingAr.length > 20) console.error(`    ... and ${missingAr.length - 20} more`);
+  }
+  if (missingEn.length) {
+    console.error(`  Missing in en (${missingEn.length}):`);
+    missingEn.slice(0, 20).forEach(k => console.error(`    - ${k}`));
+    if (missingEn.length > 20) console.error(`    ... and ${missingEn.length - 20} more`);
+  }
+  return 1;
+}
+
+const code = main();
+if (code !== 0) process.exit(code);

@@ -1,0 +1,49 @@
+/* Critical pre-render styles — loaded via <link> in index.html to avoid
+   the Vite 6 + @tailwindcss/vite inline-CSS proxy conflict. */
+html,
+body,
+#root {
+  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Brand ink (#081D39) — must match --background in globals.css and the
+   theme-color meta so first paint never flashes an off-brand shade. */
+html {
+  background: #081d39;
+  /* Contain paint to the viewport — prevents off-screen content from
+     triggering layout recalculations during scroll. */
+  contain: paint;
+}
+
+body {
+  margin: 0;
+  background: #081d39;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Prevent momentum scroll from causing layout shifts on iOS. */
+  overscroll-behavior-y: contain;
+}
+
+#root {
+  width: 100%;
+  /* Isolate the stacking context so composited layers don't bleed. */
+  isolation: isolate;
+}
+
+/* Ensure images never cause layout shifts by reserving their space. */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Reset will-change after animations complete to free GPU memory. */
+.animation-done {
+  will-change: auto;
+}
+
+@keyframes wasel-spin {
+  to { transform: rotate(360deg); }
+}

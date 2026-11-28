@@ -1,0 +1,339 @@
+# ============================================================
+# Wasel .gitignore — consolidated from ~200 ad hoc entries.
+# Organized by category. Same coverage as before, deduped.
+# NOTE: a few original one-off entries referenced files that
+# didn't exist at root at time of cleanup — kept anyway since
+# removing a pattern is riskier than an unused line.
+# FIXED 2026-09-13: "Dockerfile.*" below previously matched the tracked
+# Dockerfile.dev on a fresh clone. Added an explicit negation for it.
+# ============================================================
+
+# ---- Build output ----
+build/
+dist/
+.vite/
+.next/
+*.tsbuildinfo
+
+# ---- Dependencies ----
+node_modules/
+with-supabase-app/node_modules/
+yarn.lock
+.yarn/
+
+# ---- Environment variables ----
+# .env.example is the only env file that should be committed.
+.env
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.production
+.env.production.local
+.env.staging
+.env.staging.local
+.env*.local
+# catch-all for any env variant not listed above (templates stay committed)
+!.env.example
+!.env.production.template
+!.env.production.staging.template
+!.env.edge.template
+.env.original
+.env.testcopy
+.env-LaithNassar.*
+.env.production-LaithNassar.*
+
+# ---- Git internals ----
+.git-rewrite/
+# Nested git repo (wasel/ has its own .git)
+wasel/
+
+# ---- Supabase local state ----
+supabase/.branches/
+supabase/.temp/
+
+# ---- Test and coverage output ----
+coverage/
+test-results/
+playwright-report/
+tests/e2e/screenshots/
+tests/e2e/visual-report/
+.playwright-mcp/
+.playwright/
+# Lighthouse CLI default output (<host>-<timestamp>.report.html/json) dropped in the repo root
+/*.report.html
+/*.report.json
+.lighthouseci/
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+vite-out.log
+vite-err.log
+
+# ---- Editor / IDE artifacts ----
+.vscode/settings.json
+.vscode/launch.json
+.vscode/tasks.json
+.vscode/.browse.VC*
+.vscode/Untitled-*.txt
+.idea/
+*.suo
+*.user
+*.iml
+*.ipr
+*.iws
+.run/
+
+# ---- OS junk ----
+.DS_Store
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+Icon?
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+$RECYCLE.BIN/
+
+# ---- OneDrive sync artifacts ----
+OneDrive/
+*.oneDrive
+*.onedrive
+*.conflict*
+*.tmp.OneDrive*
+
+# ---- Local design / backup / scratch artifacts ----
+.anima/
+backups/
+review-screenshots/
+.codex_tmp/
+.codex/
+.kilo/
+# Per-developer AI assistant state/skill copies (not part of the product)
+.agents/
+.aider-desk/
+.continue/
+.commandcode/
+actions-runner/
+review-artifacts/
+artifacts/
+mobile/file.tmp
+*.tmp
+*.bak
+*.backup
+*.swp
+*~
+
+# ---- Secrets / credentials (never commit) ----
+_git_hygiene_quarantine/
+_SECRETS_NEEDS_ROTATION_THEN_DELETE/
+client_secret_*.json
+wasel-planning-with-ai-*.json
+docs/wasel-planning-with-ai.json
+*docs/wasel-planning-with-ai.json
+*firebase-adminsdk*.json
+*service-account*.json
+Backup-codes-*.txt
+backup-codes*.txt
+*-backup-codes.txt
+*backup_code*.txt
+*backup-code*.txt
+*.pem
+*.p8
+*.key
+COMPLETE_DEPLOYMENT_GUIDE.md
+k8s/secrets/
+
+# ---- Firebase / native mobile config (not used by web client) ----
+src/GoogleService-Info.plist
+src/google-services.json
+src/imports/google-services.json
+
+# ---- Root-level scratch / audit-export files ----
+arabic-full-route-leaks.json
+/common.json
+find-ride-ar-check.png
+screenshot.png
+# Anchored to the repo root with a leading slash. Un-anchored names (`d`, `schema.sql`,
+# `i18n.ts`, `MobilityOSPage.tsx`) matched at ANY depth and could hide real source or
+# migrations from git.
+ChatGPT*
+/d
+/20260725023554_add_driver_locations_and_update_notifications.sql
+/MobilityOSPage.tsx
+/schema.prisma
+/schema.test.prisma
+/schema.sql
+/i18n.ts
+landing-axe.json
+landing-desktop.json
+landing-desktop-fold.json
+landing-desktop.png.json
+landing-mobile.json
+landing-mobile-fold.json
+landing-desktop.png
+landing-desktop-fold.png
+landing-mobile.png
+landing-mobile-fold.png
+*-axe.json
+*-desktop*.json
+*-mobile*.json
+*-desktop*.png
+*-mobile*.png
+public/_write_test.txt
+dev-output.txt
+load-test-results.json
+wasel-fixes.patch
+
+# ---- AI-generated images ----
+src/assets/ChatGPT*
+src/assets/*.png
+public/ChatGPT*
+public/brand/ChatGPT*
+"public/ChatGPT Image*"
+"public/brand/ChatGPT Image*"
+artifacts/brand/
+
+# ---- Duplicate personal copies ----
+*-LaithNassar.*
+*-LaithNassar/
+
+# ---- Script scan/debug output (never commit) ----
+scripts/_*.json
+scripts/hardcoded-*.json
+scripts/mixed-findings.json
+scripts/new-translations.json
+
+# ---- Self-scoring / AI-gate scripts (not part of the product) ----
+scripts/validate-10-out-of-10.*
+scripts/production-10-gate.*
+scripts/deploy-to-10.*
+mobile/validate-10-out-of-10.*
+mobile/validate-mobile-10x.*
+mobile/MOBILE_10_OUT_OF_10.md
+
+# ---- Root-level scratch test scripts ----
+test-dist.cjs
+test-fresh-dist.cjs
+test-mobile-*.cjs
+test-new-build.cjs
+test-standalone-sim.cjs
+check-css.cjs
+
+# ---- Stale docs ----
+src/platform/HONEST_AUDIT_REPORT_OUTDATED_*.md
+
+# ---- Duplicate Kubernetes overlay (k8s/ is canonical) ----
+infra/kubernetes/
+
+# ---- Root-level ESLint snapshot exports (never commit) ----
+eslint-current*.json
+eslint-all.json
+eslint-warnings.txt
+remaining-warnings.txt
+lint-out.txt
+lint-output.txt
+
+# ---- Copy-paste env cheat sheets (should never hold real values, but never commit them) ----
+vercel-env-variables.txt
+scripts/check-vercel-env.mjs
+scripts/extract-vercel-env.mjs
+scripts/generate-all-vercel-env.mjs
+
+# ---- Local CA certs (dev-only, never commit) ----
+prod-ca-*.crt
+
+# ---- Root-level scratch fix/test scripts ----
+fix-all-handlers.cjs
+fix-event-handlers*.cjs
+fix-nav-onclick.cjs
+fix-profile.cjs
+test-lt.cjs
+test-regex.cjs
+
+# ---- Cleanup staging areas ----
+_REMOVED/
+_CLEANUP_REVIEW_DELETE_ME/
+
+# ---- Vercel ----
+.vercel
+
+# ---- Docker ----
+Dockerfile.*
+!Dockerfile.dev
+docker-compose.*.local
+
+# ---- Expo / Android build artifacts ----
+.expo/
+.expo-shared/
+mobile/android/**/.gradle/
+
+# ---- Terraform ----
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfplan
+
+# ---- Yarn / pnpm ----
+.yarn/install-state.gz
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.pnpm-store/
+
+# ---- Local env overrides ----
+.envrc
+.direnv/
+
+# ---- Legacy config ----
+vitest.config.mjs
+
+# ---- Throwaway debug snippets in the repo root (some are UTF-16 from PowerShell `>` and break eslint) ----
+/extract*.js
+/extract*.cjs
+/extract*.mjs
+/diagnose-report.log
+/npm-ci.log
+/make_white.py
+/probe-auth.mjs
+/probe-screenshot.png
+/ts-files.txt
+/otlpextract*.txt
+/*.py
+/probe-*.mjs
+/probe-*.png
+
+# ---- Root-level err/out debug capture files (PowerShell redirect artifacts) ----
+/err.txt
+/err[0-9]*.txt
+/out.txt
+/out[0-9]*.txt
+
+# ---- Windows shortcut files ----
+*.lnk
+
+# ---- Committed tarballs (should never be in source control) ----
+/*.tgz
+
+# ---- Local write-test / ephemeral output ----
+# (covered above under root-level scratch)
+#
+# NOTE: do not add a trailing `.env*` or a second `.vercel` here. A later pattern overrides
+# the `!.env.example` / `!.env.*.template` negations above and would hide the committed
+# templates from git. `.vercel` is already ignored in the Vercel section.
+
+.vercel
+.env*
+
+.vercel
+.env*
+
+.vercel
+.env*

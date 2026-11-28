@@ -1,0 +1,71 @@
+apply plugin: "com.android.application"
+apply plugin: "com.facebook.react"
+
+android {
+    compileSdkVersion rootProject.ext.compileSdkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+
+    namespace 'com.wasel.mobile'
+    defaultConfig {
+        applicationId 'com.wasel.mobile'
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 8
+        versionName "1.0.0"
+        // Supabase credentials are intentionally NOT baked into the APK binary via buildConfigField.
+        // Values compiled into BuildConfig are readable from decompiled APKs (strings.xml).
+        // The app reads these at runtime from the Expo Constants / app.config.js extra field,
+        // which is sourced exclusively from EAS Secrets / CI environment variables.
+        // See: mobile/app.config.js and mobile/src/lib/config.ts
+    }
+    signingConfigs {
+        release {
+            if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {
+                storeFile file(MYAPP_UPLOAD_STORE_FILE)
+                storePassword MYAPP_UPLOAD_STORE_PASSWORD
+                keyAlias MYAPP_UPLOAD_KEY_ALIAS
+                keyPassword MYAPP_UPLOAD_KEY_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+            debuggable true
+        }
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            crunchPngs true
+        }
+    }
+    packagingOptions {
+        pickFirst '**/libc++_shared.so'
+        pickFirst '**/libhermes.so'
+        pickFirst '**/libjsc.so'
+    }
+    bundle {
+        language {
+            enableSplit = false
+        }
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
+            include = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
+            reset()
+            include 'armeabi-v7a'
+            include 'arm64-v8a'
+            include 'x86'
+            include 'x86_64'
+        }
+    }
+}
+
+dependencies {
+    implementation "com.facebook.react:react-android"
+    implementation "com.facebook.react:flipper-integration"
+}
